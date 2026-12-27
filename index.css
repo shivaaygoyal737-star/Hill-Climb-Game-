@@ -1,0 +1,301 @@
+@import "@fontsource/rammetto-one/latin-400.css";
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Signika";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("../node_modules/@fontsource-variable/signika/files/signika-latin-wght-normal.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Signika", system-ui, sans-serif;
+  --font-display: "Rammetto One", "Signika", system-ui, sans-serif;
+  --color-ink: #1b2032;
+  --color-cream: #fff6e3;
+  --color-sand: #ead9b8;
+  --color-mustard: #ffc93c;
+  --color-tomato: #dd3b25;
+  --color-pine: #0f766c;
+  --color-leaf: #2f8a3e;
+}
+
+/* The layout follows the shape of the screen, not just its width. */
+@custom-variant wide (@media (min-aspect-ratio: 21/20));
+@custom-variant tall (@media (max-aspect-ratio: 20999/20000));
+@custom-variant short (@media (min-aspect-ratio: 21/20) and (max-height: 480px));
+/* Budget phones held sideways, around 640 by 360. */
+@custom-variant small (@media (min-aspect-ratio: 21/20) and (max-width: 739px));
+@custom-variant desk (@media (min-width: 1000px) and (min-height: 620px));
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--color-ink);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-cream);
+    outline-offset: 3px;
+  }
+  .on-light :focus-visible {
+    outline-color: var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Enamel road sign: flat paint, a keyline set in from the edge, bolts at the corners. */
+  .sign {
+    --face: var(--color-cream);
+    --line: color-mix(in srgb, var(--color-ink) 22%, transparent);
+    position: relative;
+    border: 3px solid var(--color-ink);
+    border-radius: 16px;
+    background: var(--face);
+    box-shadow:
+      inset 0 0 0 4px var(--face),
+      inset 0 0 0 6px var(--line);
+  }
+
+  /* Direction board with one pointed end. */
+  .board {
+    --tip: 26px;
+    --arrow: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 calc(var(--tip) + 10px) 0 22px;
+    font-family: var(--font-display);
+    line-height: 1;
+    filter: drop-shadow(0 4px 0 rgb(27 32 50 / 0.42));
+    transition: translate 0.14s ease-out;
+  }
+  .board[data-dir="left"] {
+    --arrow: polygon(var(--tip) 0, 100% 0, 100% 100%, var(--tip) 100%, 0 50%);
+    padding: 0 22px 0 calc(var(--tip) + 10px);
+  }
+  .board > .plate {
+    position: absolute;
+    z-index: -1;
+    clip-path: var(--arrow);
+  }
+  @media (hover: hover) {
+    .board:hover {
+      translate: 6px 0;
+    }
+    .board[data-dir="left"]:hover {
+      translate: -6px 0;
+    }
+  }
+  .board:active {
+    translate: 0 3px;
+  }
+
+  /* Pressed-metal button. */
+  .key {
+    --face: var(--color-mustard);
+    --edge: #cf8f14;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 18px 5px;
+    border: 3px solid var(--color-ink);
+    border-radius: 12px;
+    background: var(--face);
+    color: var(--key-ink, var(--color-ink));
+    box-shadow: inset 0 -6px 0 var(--edge);
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      transform 0.07s,
+      box-shadow 0.07s,
+      filter 0.12s;
+  }
+  .key[data-tone="cream"] {
+    --face: #fffaf0;
+    --edge: #d9c6a0;
+  }
+  .key[data-tone="tomato"] {
+    --face: var(--color-tomato);
+    --edge: #9c2414;
+    --key-ink: #fff;
+  }
+  .key[data-tone="pine"] {
+    --face: var(--color-pine);
+    --edge: #0a514b;
+    --key-ink: #fff;
+  }
+  @media (hover: hover) {
+    .key:not(:disabled):hover {
+      filter: brightness(1.06);
+    }
+  }
+  .key:not(:disabled):active {
+    transform: translateY(3px);
+    padding-bottom: 2px;
+    box-shadow: inset 0 -2px 0 var(--edge);
+  }
+  .key:disabled {
+    --face: #cfc7b6;
+    --edge: #a89f8c;
+    --key-ink: #575264;
+  }
+
+  .hud-plate {
+    border-radius: 11px;
+    background: rgb(27 32 50 / 0.88);
+    color: var(--color-cream);
+  }
+
+  /* Foot pedal: metal frame, ribbed rubber. */
+  .pedal {
+    transform-origin: 50% 100%;
+    border: 4px solid var(--color-ink);
+    border-radius: 18px;
+    background: #c9ceda;
+    box-shadow:
+      inset 0 0 0 5px var(--rim),
+      0 8px 0 var(--color-ink);
+    transition:
+      transform 0.06s,
+      box-shadow 0.06s;
+  }
+  .pedal > div {
+    border-radius: 9px;
+    background: repeating-linear-gradient(#2a3044 0 9px, #3f465e 9px 14px);
+  }
+  .pedal[data-on="true"] {
+    transform: translateY(7px) scaleY(0.95);
+    box-shadow:
+      inset 0 0 0 5px var(--rim),
+      0 1px 0 var(--color-ink);
+  }
+
+  .logo span {
+    position: relative;
+    display: inline-block;
+    color: var(--paint, var(--color-mustard));
+  }
+  .logo span::before {
+    content: attr(data-l);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: var(--color-ink);
+    -webkit-text-stroke: 0.26em var(--color-ink);
+    text-shadow: 0 0.1em 0 var(--color-ink);
+  }
+  .logo .loose {
+    margin-left: 0.05em;
+    transform-origin: 86% 10%;
+    animation: swing 2.6s ease-in-out infinite alternate;
+  }
+
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 40px;
+    background: transparent;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 14px;
+    border: 3px solid var(--color-ink);
+    border-radius: 7px;
+    background: linear-gradient(90deg, var(--color-mustard) var(--v), #fffaf0 var(--v));
+  }
+  .range::-moz-range-track {
+    height: 8px;
+    border: 3px solid var(--color-ink);
+    border-radius: 7px;
+    background: linear-gradient(90deg, var(--color-mustard) var(--v), #fffaf0 var(--v));
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -10px;
+    border: 3px solid var(--color-ink);
+    border-radius: 9px;
+    background: var(--color-tomato);
+  }
+  .range::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border: 3px solid var(--color-ink);
+    border-radius: 9px;
+    background: var(--color-tomato);
+  }
+
+  .scroller {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(27 32 50 / 0.4) transparent;
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(-17deg);
+  }
+}
+@keyframes drop-in {
+  from {
+    transform: translateY(-26px) rotate(-1.5deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(5px) rotate(0.4deg);
+    opacity: 1;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@utility drop-in {
+  animation: drop-in 0.32s ease-out both;
+}
+@utility blink {
+  animation: blink 0.7s steps(2, jump-none) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
